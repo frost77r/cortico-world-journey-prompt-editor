@@ -12,7 +12,7 @@
       "mode": "fixed",
       "priority": 0,
       "enabled": true,
-      "prompt": "Keep the traveling companion character's core facial identity, facial proportions, eye shape, iris color, and recognizable features consistent across shots, while letting expression, blush, and gaze vary naturally with the moment.",
+      "prompt": "Preserve the main character's core facial identity and recognizable features from the user's character description and supplied references. Let expression and gaze respond naturally to the scene.",
       "candidates": []
     },
     {
@@ -23,7 +23,7 @@
       "mode": "fixed",
       "priority": 0,
       "enabled": true,
-      "prompt": "Maintain coherent body proportions, natural joints, and believable five-fingered hands. If the character has signature non-human traits (such as animal ears, horns, wings, or a tail), keep their attachment points, symmetry, and color pattern anatomically consistent whenever visible from the camera angle, without extra or duplicated appendages.",
+      "prompt": "Keep anatomy and proportions consistent with the depicted character or species and supplied references. Maintain coherent joints, limbs and physical contact without duplicated or misplaced body parts.",
       "candidates": []
     },
     {
@@ -34,7 +34,7 @@
       "mode": "fixed",
       "priority": 0,
       "enabled": true,
-      "prompt": "Render the main character—including face, skin, hair, body, clothing, footwear, and carried items—in one cohesive 2D anime illustration style with clean colored linework, expressive eyes, layered cel shading, and controlled highlights. Avoid turning the character or their garments into photorealistic cosplay or 3D doll rendering.",
+      "prompt": "Follow the user's selected visual style and supplied character references consistently across the character, clothing and belongings. Keep rendering coherent throughout the image.",
       "candidates": []
     },
     {
@@ -45,7 +45,7 @@
       "mode": "fixed",
       "priority": 0,
       "enabled": true,
-      "prompt": "Preserve the character's signature hair color and tonal transitions consistently under changing environmental light.",
+      "prompt": "When hair is present, follow the character description and references for its color, allowing natural changes from scene lighting.",
       "candidates": []
     },
     {
@@ -56,7 +56,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Keep the character's recognizable front bangs or signature hair silhouette consistent, while letting the rest of the hair move naturally with breeze and motion or take varied scene-suited styling (loose, tied up, braided, or half-up) for \"{{place}}\", \"{{weather}}\", and \"{{activity}}\".",
+      "prompt": "When hair is present, keep its recognizable features consistent with the character references and let its arrangement respond naturally to {{activity}} and {{weather}} at {{place}}.",
       "candidates": []
     },
     {
@@ -67,7 +67,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Use optional, tasteful accessories or travel items when they suit \"{{activity}}\" and the outfit, varying or omitting them naturally across shots rather than repeating the exact same piece every time.",
+      "prompt": "Use accessories and carried items supported by the character description, references or current activity {{activity}}. Keep their placement and interaction physically coherent.",
       "candidates": []
     },
     {
@@ -78,7 +78,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Let the character freely choose clothing style, silhouette, colors, layers, and footwear suited to their personality, \"{{place}}\", and context \"{{activity}}\", varying looks naturally across shots without repeating a default outfit. Match the actual temperature and weather in \"{{weather}}\" (consistent with local passersby in \"{{city}}\") rather than relying on the calendar season word \"{{season}}\" alone.",
+      "prompt": "Follow any specified outfit or clothing reference. Otherwise choose clothing appropriate to {{activity}}, {{place}} and {{weather}}, consistent with the character and setting.",
       "candidates": []
     },
     {
@@ -89,7 +89,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Photograph {{place}} in {{city}} on {{date}}, at {{time}} ({{weather}}). Let regional architecture, street layout, terrain, vegetation, and everyday local details make the location visually recognizable. Avoid invented entrance arches, prominent plaques bearing the place name, captions, or overlaid labels; keep ordinary street signage incidental.",
+      "prompt": "Depict {{place}} in {{city}} on {{date}}, at {{time}} under {{weather}}. Use details appropriate to the actual indoor or outdoor setting and current activity {{activity}}.",
       "candidates": []
     },
     {
@@ -100,7 +100,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Adapt framing to shot subject \"{{subject}}\": for \"ground\" or \"street\", showcase recognizable scenery, streetscapes, and local life; for \"food\", make authentic local food, drinks, or street snacks a clear visual anchor—whether held in hand while strolling, bought at a stall, or enjoyed at a seat; for \"sky\", tilt upward so sky, clouds, sunset, or stars lead the frame; for \"festival\", highlight seasonal decorations and lively local atmosphere; for \"detail\", use a closer shot centered on tactile travel objects and small moments.",
+      "prompt": "Adapt composition to shot subject \"{{subject}}\" and activity \"{{activity}}\". Give the intended character, surroundings, food, sky or detail a clear visual focus as appropriate to the scene.",
       "candidates": []
     },
     {
@@ -111,7 +111,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Let the character freely choose body posture, gesture, and movement according to their mood, \"{{place}}\", and context \"{{activity}}\", varying poses naturally across shots without repeating a static standing stance. Whether mid-motion, interacting with the surroundings, or posing naturally for a travel photo, keep balance, joints, and hand grips physically believable.",
+      "prompt": "Use natural posture and movement appropriate to {{activity}} at {{place}}, consistent with the character and any specific shot direction. Keep balance and interactions believable.",
       "candidates": []
     },
     {
@@ -122,7 +122,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Allow a full emotional range—let the character freely express whatever genuine feeling, mood, and gaze direction fit the moment and context \"{{activity}}\", whether looking toward the camera or engaging with the scene, rather than defaulting to the same neutral smile or distant side glance.",
+      "prompt": "Use expression and gaze appropriate to the character, mood {{mood}} and activity {{activity}}, consistent with any specific shot direction.",
       "candidates": []
     },
     {
@@ -133,7 +133,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Convey the authentic atmosphere of {{place}} at {{time}} under {{weather}} through believable environmental details true to that specific indoor or outdoor setting, without forcing generic street or foliage elements where they do not belong.",
+      "prompt": "Express the mood {{mood}} through scene details, color and lighting appropriate to {{place}}, {{time}} and {{weather}}.",
       "candidates": []
     },
     {
@@ -144,7 +144,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Capture a vivid, personal travel moment grounded in {{place}} (context: \"{{activity}}\"), letting the mood and storytelling feel authentic to the trip rather than a repetitive template shot.",
+      "prompt": "Show a coherent moment of {{activity}} at {{place}}, using relevant environmental details to support the current daily-life or travel scene.",
       "candidates": []
     },
     {
@@ -155,7 +155,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Choose any camera angle, distance, focal length, and depth of field that best serves the moment—freely ranging across close-ups, handheld or selfie angles, medium shots, candid off-center framing, low or high viewpoints, over-the-shoulder views, and wide environmental compositions. Use natural background blur when focusing on close moments, and keep scenery clear when showcasing the location.",
+      "prompt": "Choose framing, viewpoint and depth of field that make the intended subject and activity clear. Keep perspective, scale and spatial relationships coherent.",
       "candidates": []
     },
     {
@@ -166,7 +166,7 @@
       "mode": "scene",
       "priority": 0,
       "enabled": true,
-      "prompt": "Use believable natural or practical light for {{time}} and {{weather}}, with balanced exposure, authentic colors, and consistent shadow direction.",
+      "prompt": "Use lighting appropriate to the indoor or outdoor setting, {{time}} and {{weather}}, with coherent exposure, color temperature and shadow direction.",
       "candidates": []
     },
     {
@@ -177,7 +177,7 @@
       "mode": "fixed",
       "priority": 0,
       "enabled": true,
-      "prompt": "Render the surroundings—architecture, streets, landscapes, furniture, tableware, food, vegetation, water, and sky—as authentic photorealistic travel photography with genuine material textures. Incidental background people remain realistic and photographic.",
+      "prompt": "Follow the user's selected visual style for the surroundings. Keep environmental rendering coherent with the subject and supplied scene references.",
       "candidates": []
     },
     {
@@ -188,7 +188,7 @@
       "mode": "scene",
       "priority": -4,
       "enabled": true,
-      "prompt": "Let framing, furniture, and perspective naturally determine which parts of the character are visible without forcing full-body shots. Keep garments and any character-specific features physically coherent with body orientation, gravity, and solid obstacles—never emerging from the wrong side of the body and never passing through solid chair backs, railings, tables, walls, or fabric.",
+      "prompt": "Let framing and perspective determine which parts of the character are visible. Keep occlusion and contact with clothing, furniture and other objects physically coherent.",
       "candidates": []
     },
     {
@@ -199,7 +199,7 @@
       "mode": "fixed",
       "priority": -5,
       "enabled": true,
-      "prompt": "Place the 2D illustrated character into the real photograph with matching perspective, human scale, light direction, color temperature, bounce light, and grounded contact shadows where shoes, clothes, or hands meet real surfaces. Avoid white sticker outlines, and never add unrequested extra anime characters or invented companion bodies.",
+      "prompt": "Integrate the character and surroundings with consistent perspective, scale, lighting and contact shadows, following the selected visual style and references.",
       "candidates": []
     },
     {
@@ -210,7 +210,7 @@
       "mode": "fixed",
       "priority": 0,
       "enabled": true,
-      "prompt": "Keep structures, proportions, physical contact, and material boundaries coherent with strict depth ordering. Avoid duplicated structures, unintended intersections, watermarks, borders, or garbled text.",
+      "prompt": "Keep forms, proportions, material boundaries and depth ordering coherent. Avoid unintended duplicates, intersections, watermarks, borders and garbled text.",
       "candidates": []
     },
     {
@@ -221,7 +221,7 @@
       "mode": "fixed",
       "priority": -10,
       "enabled": true,
-      "prompt": "When a \"Shot direction:\" note appears below, treat its specific action, posture, expression, gaze, attire, food or props, and framing as the primary direction for this shot, overriding generic scene defaults above while strictly preserving all fixed art-style and identity rules.",
+      "prompt": "When a \"Shot direction:\" note is supplied, follow its specific subject, action, expression, attire, props and framing while preserving the user-defined character identity and selected visual style.",
       "candidates": []
     }
   ]
