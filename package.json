@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-journey-prompt-editor",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "type": "module",
   "description": "Coopanion 生图提示词中心，管理模块、双 World 预览与共用参考库。",
   "license": "MIT",
@@ -50,5 +50,17 @@
         "description": "Module prompts, previews and reference library for Journey and Life."
       }
     }
+  },
+  "author": {
+    "name": "frost77r",
+    "url": "https://github.com/frost77r"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frost77r/cortico-world-journey-prompt-editor.git"
+  },
+  "homepage": "https://github.com/frost77r/cortico-world-journey-prompt-editor#readme",
+  "bugs": {
+    "url": "https://github.com/frost77r/cortico-world-journey-prompt-editor/issues"
   }
 }
