@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "enabled": true,
+  "model": "",
+  "strategy": "modules",
+  "modules": [
+    {
+      "id": "identityCore",
+      "name": "角色身份与五官",
+      "category": "identity",
+      "scope": "character",
+      "mode": "fixed",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Keep the traveling companion character's core facial identity, facial proportions, eye shape, iris color, and recognizable features consistent across shots, while letting expression, blush, and gaze vary naturally with the moment.",
+      "candidates": []
+    },
+    {
+      "id": "anatomyCore",
+      "name": "体型与特征结构",
+      "category": "identity",
+      "scope": "character",
+      "mode": "fixed",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Maintain coherent body proportions, natural joints, and believable five-fingered hands. If the character has signature non-human traits (such as animal ears, horns, wings, or a tail), keep their attachment points, symmetry, and color pattern anatomically consistent whenever visible from the camera angle, without extra or duplicated appendages.",
+      "candidates": []
+    },
+    {
+      "id": "characterRenderStyle",
+      "name": "人物绘画风格",
+      "category": "identity",
+      "scope": "character",
+      "mode": "fixed",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Render the main character—including face, skin, hair, body, clothing, footwear, and carried items—in one cohesive 2D anime illustration style with clean colored linework, expressive eyes, layered cel shading, and controlled highlights. Avoid turning the character or their garments into photorealistic cosplay or 3D doll rendering.",
+      "candidates": []
+    },
+    {
+      "id": "hairColorSetting",
+      "name": "发色",
+      "category": "variation",
+      "scope": "character",
+      "mode": "fixed",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Preserve the character's signature hair color and tonal transitions consistently under changing environmental light.",
+      "candidates": []
+    },
+    {
+      "id": "hairStylingSetting",
+      "name": "发型",
+      "category": "variation",
+      "scope": "character",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Keep the character's recognizable front bangs or signature hair silhouette consistent, while letting the rest of the hair move naturally with breeze and motion or take varied scene-suited styling (loose, tied up, braided, or half-up) for \"{{place}}\", \"{{weather}}\", and \"{{activity}}\".",
+      "candidates": []
+    },
+    {
+      "id": "accessorySetting",
+      "name": "装饰与配饰",
+      "category": "variation",
+      "scope": "character",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Use optional, tasteful accessories or travel items when they suit \"{{activity}}\" and the outfit, varying or omitting them naturally across shots rather than repeating the exact same piece every time.",
+      "candidates": []
+    },
+    {
+      "id": "outfitSetting",
+      "name": "服装",
+      "category": "variation",
+      "scope": "character",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Let the character freely choose clothing style, silhouette, colors, layers, and footwear suited to their personality, \"{{place}}\", and context \"{{activity}}\", varying looks naturally across shots without repeating a default outfit. Match the actual temperature and weather in \"{{weather}}\" (consistent with local passersby in \"{{city}}\") rather than relying on the calendar season word \"{{season}}\" alone.",
+      "candidates": []
+    },
+    {
+      "id": "sceneSetting",
+      "name": "场景",
+      "category": "variation",
+      "scope": "all",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Photograph {{place}} in {{city}} on {{date}}, at {{time}} ({{weather}}). Let regional architecture, street layout, terrain, vegetation, and everyday local details make the location visually recognizable. Avoid invented entrance arches, prominent plaques bearing the place name, captions, or overlaid labels; keep ordinary street signage incidental.",
+      "candidates": []
+    },
+    {
+      "id": "subjectFocusSetting",
+      "name": "拍摄题材重点",
+      "category": "presentation",
+      "scope": "all",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Adapt framing to shot subject \"{{subject}}\": for \"ground\" or \"street\", showcase recognizable scenery, streetscapes, and local life; for \"food\", make authentic local food, drinks, or street snacks a clear visual anchor—whether held in hand while strolling, bought at a stall, or enjoyed at a seat; for \"sky\", tilt upward so sky, clouds, sunset, or stars lead the frame; for \"festival\", highlight seasonal decorations and lively local atmosphere; for \"detail\", use a closer shot centered on tactile travel objects and small moments.",
+      "candidates": []
+    },
+    {
+      "id": "actionSetting",
+      "name": "动作",
+      "category": "variation",
+      "scope": "character",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Let the character freely choose body posture, gesture, and movement according to their mood, \"{{place}}\", and context \"{{activity}}\", varying poses naturally across shots without repeating a static standing stance. Whether mid-motion, interacting with the surroundings, or posing naturally for a travel photo, keep balance, joints, and hand grips physically believable.",
+      "candidates": []
+    },
+    {
+      "id": "expressionSetting",
+      "name": "表情",
+      "category": "variation",
+      "scope": "character",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Allow a full emotional range—let the character freely express whatever genuine feeling, mood, and gaze direction fit the moment and context \"{{activity}}\", whether looking toward the camera or engaging with the scene, rather than defaulting to the same neutral smile or distant side glance.",
+      "candidates": []
+    },
+    {
+      "id": "moodSetting",
+      "name": "情绪氛围",
+      "category": "variation",
+      "scope": "all",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Convey the authentic atmosphere of {{place}} at {{time}} under {{weather}} through believable environmental details true to that specific indoor or outdoor setting, without forcing generic street or foliage elements where they do not belong.",
+      "candidates": []
+    },
+    {
+      "id": "storyMomentSetting",
+      "name": "故事瞬间",
+      "category": "variation",
+      "scope": "all",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Capture a vivid, personal travel moment grounded in {{place}} (context: \"{{activity}}\"), letting the mood and storytelling feel authentic to the trip rather than a repetitive template shot.",
+      "candidates": []
+    },
+    {
+      "id": "cameraCompositionSetting",
+      "name": "镜头及构图",
+      "category": "presentation",
+      "scope": "all",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Choose any camera angle, distance, focal length, and depth of field that best serves the moment—freely ranging across close-ups, handheld or selfie angles, medium shots, candid off-center framing, low or high viewpoints, over-the-shoulder views, and wide environmental compositions. Use natural background blur when focusing on close moments, and keep scenery clear when showcasing the location.",
+      "candidates": []
+    },
+    {
+      "id": "lightingSetting",
+      "name": "光照",
+      "category": "presentation",
+      "scope": "all",
+      "mode": "scene",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Use believable natural or practical light for {{time}} and {{weather}}, with balanced exposure, authentic colors, and consistent shadow direction.",
+      "candidates": []
+    },
+    {
+      "id": "backgroundStyleSetting",
+      "name": "背景画风",
+      "category": "presentation",
+      "scope": "all",
+      "mode": "fixed",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Render the surroundings—architecture, streets, landscapes, furniture, tableware, food, vegetation, water, and sky—as authentic photorealistic travel photography with genuine material textures. Incidental background people remain realistic and photographic.",
+      "candidates": []
+    },
+    {
+      "id": "visibilitySetting",
+      "name": "人物可见与遮挡",
+      "category": "presentation",
+      "scope": "character",
+      "mode": "scene",
+      "priority": -4,
+      "enabled": true,
+      "prompt": "Let framing, furniture, and perspective naturally determine which parts of the character are visible without forcing full-body shots. Keep garments and any character-specific features physically coherent with body orientation, gravity, and solid obstacles—never emerging from the wrong side of the body and never passing through solid chair backs, railings, tables, walls, or fabric.",
+      "candidates": []
+    },
+    {
+      "id": "integrationSetting",
+      "name": "人物与背景融合",
+      "category": "presentation",
+      "scope": "character",
+      "mode": "fixed",
+      "priority": -5,
+      "enabled": true,
+      "prompt": "Place the 2D illustrated character into the real photograph with matching perspective, human scale, light direction, color temperature, bounce light, and grounded contact shadows where shoes, clothes, or hands meet real surfaces. Avoid white sticker outlines, and never add unrequested extra anime characters or invented companion bodies.",
+      "candidates": []
+    },
+    {
+      "id": "qualityGuard",
+      "name": "通用质量约束",
+      "category": "quality",
+      "scope": "all",
+      "mode": "fixed",
+      "priority": 0,
+      "enabled": true,
+      "prompt": "Keep structures, proportions, physical contact, and material boundaries coherent with strict depth ordering. Avoid duplicated structures, unintended intersections, watermarks, borders, or garbled text.",
+      "candidates": []
+    },
+    {
+      "id": "directorPriority",
+      "name": "镜头导演指令衔接",
+      "category": "quality",
+      "scope": "all",
+      "mode": "fixed",
+      "priority": -10,
+      "enabled": true,
+      "prompt": "When a \"Shot direction:\" note appears below, treat its specific action, posture, expression, gaze, attire, food or props, and framing as the primary direction for this shot, overriding generic scene defaults above while strictly preserving all fixed art-style and identity rules.",
+      "candidates": []
+    }
+  ]
+}

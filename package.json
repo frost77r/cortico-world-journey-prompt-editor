@@ -1,0 +1,54 @@
+{
+  "name": "cortico-world-journey-prompt-editor",
+  "version": "1.4.0",
+  "type": "module",
+  "description": "Coopanion 生图提示词中心，管理模块、双 World 预览与共用参考库。",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "keywords": [
+    "cortico-world",
+    "coopanion",
+    "journey",
+    "prompt"
+  ],
+  "files": [
+    "index.mjs",
+    "src",
+    "webui",
+    "ENV_PROMPT.md",
+    "describe.json",
+    "default-prompt-modules.json",
+    "README.md",
+    "开发接入说明.md",
+    "patches"
+  ],
+  "scripts": {
+    "test": "node --test index.test.mjs modules.test.mjs"
+  },
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "生图提示词中心",
+    "webUiClient": "webui/client.mjs",
+    "webUiStyle": "webui/style.css",
+    "describe": "describe.json",
+    "tags": [
+      "utility",
+      "companion"
+    ],
+    "locales": {
+      "zh": {
+        "displayName": "生图提示词中心",
+        "description": "Coopanion 生图提示词中心，管理模块、双 World 预览与共用参考库。"
+      },
+      "en": {
+        "displayName": "Image Prompt Center",
+        "description": "Module prompts, previews and reference library for Journey and Life."
+      }
+    }
+  }
+}
