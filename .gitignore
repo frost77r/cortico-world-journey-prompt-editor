@@ -7,3 +7,12 @@
 *.log
 __pycache__/
 .DS_Store
+*.py[cod]
+.venv/
+release.py
+# Local prompt documents and reference assets
+prompt-modules.json
+prompt-modules.previous.json
+module-templates.json
+prompt-module-draft.json
+reference-library/
