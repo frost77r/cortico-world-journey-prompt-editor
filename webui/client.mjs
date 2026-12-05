@@ -559,7 +559,7 @@ const v2Panel = {
     const call = (method, args = {}) => ctx.invoke(method, [args]);
     const frame = make('div', undefined, 'jpe-v2');
     const header = make('header', undefined, 'jpe-v2-head');
-    const title = make('div');
+    const title = make('div',undefined,'jpe-v2-intro');
     title.append(make('h2', '生图规则工作台'), make('p', '集中管理生活照与旅拍的提示词。参考素材在「参考库」管理。'));
     const release = make('span', '正在读取', 'jpe-v2-badge');
     const nav = make('nav', undefined, 'jpe-v2-tabs');
@@ -690,18 +690,23 @@ const v2Panel = {
       const modules = scope === 'common' ? rules.commonModules : override?.modules ?? group?.modules;
       const pane = make('div', undefined, 'jpe-v2-stack');
       const actions = cluster(field('编辑范围', select(scopeChoices(), scope, selectScope)),
-        btn('保存草稿',save,true),btn('导出规则', () => download('prompt-rules-v2.json', rules)),
+        btn('保存草稿',save,true));
+      actions.classList.add('jpe-v2-toolbar');
+      const more = make('details',undefined,'jpe-v2-more');
+      more.append(make('summary','规则文件与设置'));
+      const options = cluster(btn('导出规则', () => download('prompt-rules-v2.json', rules)),
         btn('重新读取', async () => {
           if (dirty && !window.confirm('放弃本页尚未保存的修改，重新读取草稿？')) return;
           await sync(); main('已重新读取规则。');
         }));
-      actions.append(fileInput('载入 v2 JSON', async value => { rules = await call('validate',{ document:value }); scope='common'; overrideId=''; selected=''; change(); render(); }));
-      if (!rules.profiles.some(p => p.id === 'journey-cover')) actions.append(btn('添加旅程封面规则组', () => {
+      options.append(fileInput('载入 v2 JSON', async value => { rules = await call('validate',{ document:value }); scope='common'; overrideId=''; selected=''; change(); render(); }));
+      if (!rules.profiles.some(p => p.id === 'journey-cover')) options.append(btn('添加旅程封面规则组', () => {
         rules.profiles.push({ id:'journey-cover', target:{world:'journey',purpose:'cover'}, modules:[], modelOverrides:[],
           referencePolicy:{character:'none',outfit:'none',scene:'auto',props:'none',maxImages:1}, requiredFeatures:[] });
         change(); selectScope('journey-cover');
       }));
-      pane.append(actions);
+      more.append(options);
+      pane.append(actions,more);
       if (group) {
         const selectOverride = field('规则层', select([['','World / 用途规则'], ...group.modelOverrides.map(o => [o.id,o.id])], overrideId,
           id => { overrideId=id; selected=''; render(); }));
@@ -735,13 +740,14 @@ const v2Panel = {
       selected = chosen?.id ?? '';
       const layout = make('div',undefined,'jpe-v2-editor');
       const list = make('div',undefined,'jpe-v2-list');
-      list.append(make('strong','模块 · ' + modules.length));
-      list.append(btn('新增模块',() => {
+      const listHead = cluster(make('strong','模块 · ' + modules.length),btn('新增模块',() => {
         const id = 'rule-' + Date.now().toString(36);
         modules.push({ id, name:'新模块', category:'presentation', channel:'positive', scope:'all',
           mode:'fixed', enabled:true, priority:0, prompt:'', candidates:[] });
         selected=id; change(); render();
       }));
+      listHead.classList.add('jpe-v2-list-head');
+      list.append(listHead);
       if (group) list.append(field('从上层复制模块', select([['','选择模块…'],
         ...new Map([...rules.commonModules,...(override ? group.modules : [])].filter(m => !modules.some(n => n.id === m.id))
           .map(m => [m.id,[m.id,m.name]])).values()], '', id => {
@@ -750,12 +756,17 @@ const v2Panel = {
         modules.push(structuredClone(source)); selected=id; change(); render();
       })));
       for (const mod of modules) {
-        const b=btn(mod.name + ' · ' + v2Options[mod.channel], () => {selected=mod.id;render();});
+        const b=btn('', () => {selected=mod.id;render();});
+        b.classList.add('jpe-v2-module');
+        b.append(make('span',mod.name),make('span',v2Options[mod.channel],'jpe-v2-channel'));
+        b.dataset.channel=mod.channel;
+        b.dataset.enabled=String(mod.enabled && mod.mode !== 'disabled');
         b.setAttribute('aria-pressed',String(mod===chosen)); list.append(b);
       }
       layout.append(list);
       if (chosen) {
         const holder = make('section',undefined,'jpe-v2-block');
+        holder.classList.add('jpe-v2-form');
         const setting = (key,v) => { chosen[key]=v; change(); };
         holder.append(cluster(field('模块名称',input(chosen.name,v=>setting('name',v))),
           field('模块标识',input(chosen.id,v=>{selected=v;setting('id',v);})),

@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-journey-prompt-editor",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "description": "Coopanion 生图规则工作台。集中编辑公共、生活照和旅拍提示词，支持模型覆盖、正负向、离线预览、迁移审阅与版本发布，并浏览模拟鱼生参考库。World 需支持 IPC/1 并选择中心来源，才会在生图中采用新规则。",
   "license": "MIT",
