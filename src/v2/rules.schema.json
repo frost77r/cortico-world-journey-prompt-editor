@@ -1,0 +1,504 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "enum": [
+        2
+      ]
+    },
+    "commonModules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "category": {
+            "enum": [
+              "identity",
+              "variation",
+              "presentation",
+              "quality"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "positive",
+              "negative",
+              "director"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "character",
+              "landscape"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "fixed",
+              "scene",
+              "random",
+              "disabled"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "timePhase": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "day",
+                    "night",
+                    "dawn",
+                    "dusk",
+                    "unknown"
+                  ]
+                },
+                "maxItems": 5,
+                "minItems": 1
+              },
+              "hasFaceRef": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 24000
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24000
+            },
+            "maxItems": 60,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "channel",
+          "scope",
+          "mode",
+          "enabled",
+          "priority",
+          "prompt",
+          "candidates"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 256,
+      "minItems": 0
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "world": {
+                "enum": [
+                  "life",
+                  "journey"
+                ]
+              },
+              "purpose": {
+                "enum": [
+                  "photo",
+                  "cover"
+                ]
+              }
+            },
+            "required": [
+              "world",
+              "purpose"
+            ],
+            "additionalProperties": false
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "category": {
+                  "enum": [
+                    "identity",
+                    "variation",
+                    "presentation",
+                    "quality"
+                  ]
+                },
+                "channel": {
+                  "enum": [
+                    "positive",
+                    "negative",
+                    "director"
+                  ]
+                },
+                "scope": {
+                  "enum": [
+                    "all",
+                    "character",
+                    "landscape"
+                  ]
+                },
+                "mode": {
+                  "enum": [
+                    "fixed",
+                    "scene",
+                    "random",
+                    "disabled"
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "when": {
+                  "type": "object",
+                  "properties": {
+                    "timePhase": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "day",
+                          "night",
+                          "dawn",
+                          "dusk",
+                          "unknown"
+                        ]
+                      },
+                      "maxItems": 5,
+                      "minItems": 1
+                    },
+                    "hasFaceRef": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "prompt": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 24000
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24000
+                  },
+                  "maxItems": 60,
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "category",
+                "channel",
+                "scope",
+                "mode",
+                "enabled",
+                "priority",
+                "prompt",
+                "candidates"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 256,
+            "minItems": 0
+          },
+          "modelOverrides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "match": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 180
+                    },
+                    "protocol": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 96
+                    },
+                    "preset": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 180
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "modules": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "category": {
+                        "enum": [
+                          "identity",
+                          "variation",
+                          "presentation",
+                          "quality"
+                        ]
+                      },
+                      "channel": {
+                        "enum": [
+                          "positive",
+                          "negative",
+                          "director"
+                        ]
+                      },
+                      "scope": {
+                        "enum": [
+                          "all",
+                          "character",
+                          "landscape"
+                        ]
+                      },
+                      "mode": {
+                        "enum": [
+                          "fixed",
+                          "scene",
+                          "random",
+                          "disabled"
+                        ]
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "priority": {
+                        "type": "integer",
+                        "minimum": -10000,
+                        "maximum": 10000
+                      },
+                      "when": {
+                        "type": "object",
+                        "properties": {
+                          "timePhase": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "day",
+                                "night",
+                                "dawn",
+                                "dusk",
+                                "unknown"
+                              ]
+                            },
+                            "maxItems": 5,
+                            "minItems": 1
+                          },
+                          "hasFaceRef": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      "prompt": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 24000
+                      },
+                      "candidates": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 24000
+                        },
+                        "maxItems": 60,
+                        "minItems": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "category",
+                      "channel",
+                      "scope",
+                      "mode",
+                      "enabled",
+                      "priority",
+                      "prompt",
+                      "candidates"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 256,
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "id",
+                "priority",
+                "match",
+                "modules"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "minItems": 0
+          },
+          "referencePolicy": {
+            "type": "object",
+            "properties": {
+              "character": {
+                "enum": [
+                  "face-only",
+                  "full",
+                  "none"
+                ]
+              },
+              "outfit": {
+                "enum": [
+                  "auto",
+                  "none"
+                ]
+              },
+              "scene": {
+                "enum": [
+                  "auto",
+                  "none"
+                ]
+              },
+              "props": {
+                "enum": [
+                  "auto",
+                  "none"
+                ]
+              },
+              "maxImages": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 64
+              }
+            },
+            "required": [
+              "character",
+              "outfit",
+              "scene",
+              "props",
+              "maxImages"
+            ],
+            "additionalProperties": false
+          },
+          "requiredFeatures": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "negative",
+                "reference.character",
+                "reference.outfit",
+                "reference.scene",
+                "reference.props"
+              ]
+            },
+            "maxItems": 5,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "modules",
+          "modelOverrides",
+          "referencePolicy",
+          "requiredFeatures"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 16,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "commonModules",
+    "profiles"
+  ],
+  "additionalProperties": false
+}

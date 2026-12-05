@@ -267,7 +267,8 @@ export class JourneyPromptBridge {
   }
 
   async centerRequest(world, method, payload) {
-    const allowed = world === 'life' ? ['modulePreview', 'list', 'upsert'] : ['modulePreview'];
+    const ipc = ['imagePromptCapabilities', 'imagePromptPreview', 'imagePromptExportLegacy'];
+    const allowed = world === 'life' ? [...ipc, 'modulePreview', 'list', 'upsert'] : [...ipc, 'modulePreview'];
     if (!['life', 'journey'].includes(world) || !allowed.includes(method)) throw new Error('未知的中心操作。');
     const config = this.readConfigRoot();
     const panel = world === 'life' ? 'extensions' : 'prompts';
@@ -282,8 +283,16 @@ export class JourneyPromptBridge {
           if (!auth.ok) throw new Error(auth.error);
           response = await this.postJson(url, { args: [payload] }, auth.cookie);
         }
+        if (ipc.includes(method) && [401, 403, 404, 405].includes(response.status)) {
+          const denied = response.status === 401 || response.status === 403;
+          throw Object.assign(new Error(denied ? '本机 World 接口鉴权失败' : '未发现新协议接口（旧版或未运行）'),
+            { code: denied ? 'RPC_AUTH' : 'RPC_NOT_FOUND' });
+        }
         const data = await response.json();
-        if (!response.ok || data.ok === false) throw new Error(data.reason || data.error || 'World 接口暂不可用。');
+        if (!response.ok || data.ok === false) {
+          const message = data.error?.message || data.reason || (typeof data.error === 'string' ? data.error : 'World 接口暂不可用。');
+          throw Object.assign(new Error(message), { code: data.error?.code });
+        }
         this.cachedBaseUrl = base;
         return data;
       } catch (error) {

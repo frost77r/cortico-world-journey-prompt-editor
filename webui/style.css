@@ -1,5 +1,47 @@
 /* 大肥鱼环游世界 · 生图提示词 WebUI 面板样式（自适应 Coopanion 亮/暗主题变量） */
 
+.jpe-v2 { --v2-line: var(--line, #ced8e8); --v2-blue: #2857b2; display: grid; gap: 12px; min-width: 0; }
+.jpe-v2-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.jpe-v2-head h2, .jpe-v2-block h3 { margin: 0; }
+.jpe-v2-head p { margin: 4px 0 0; }
+.jpe-v2-badge { width: fit-content; padding: 4px 10px; border: 1px solid var(--v2-line); border-radius: 6px; overflow-wrap: anywhere; }
+.jpe-v2-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--v2-line); }
+.jpe-v2 .jpe-v2-tabs .jpe-btn { margin: 0 0 -1px; border: 0; border-radius: 4px 4px 0 0; border-bottom: 2px solid transparent; }
+.jpe-v2 .jpe-v2-tabs [aria-current="page"] { border-bottom-color: var(--v2-blue); font-weight: 650; }
+.jpe-v2-status { margin: 0; }
+.jpe-v2-status:empty { display: none; }
+.jpe-v2-status[data-error="true"] { color: var(--danger, #a83430); }
+.jpe-v2-stack, .jpe-v2-block { display: grid; gap: 12px; min-width: 0; }
+.jpe-v2 .jpe-btn {
+  min-height: 36px; padding: 6px 12px; border: 1px solid var(--v2-line); border-radius: 6px;
+  background: var(--sheet, transparent); color: inherit; font: inherit; text-wrap: balance; overflow-wrap: anywhere;
+}
+.jpe-v2 .jpe-btn.primary { background: var(--v2-blue); color: #fff; border-color: var(--v2-blue); }
+.jpe-v2 .jpe-btn:disabled { opacity: .65; cursor: wait; }
+.jpe-v2-block { border: 1px solid var(--v2-line); border-radius: 8px; padding: 14px; align-content: start; }
+.jpe-v2-block p, .jpe-v2-block pre { margin: 0; }
+.jpe-v2-block details > summary, .jpe-v2 button { cursor: pointer; }
+.jpe-v2-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.jpe-v2-editor { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); gap: 12px; }
+.jpe-v2-list { display: grid; gap: 5px; align-content: start; max-height: 68vh; overflow: auto; }
+.jpe-v2-list button { text-align: left; }
+.jpe-v2-list button[aria-pressed="true"] { border-color: var(--v2-blue); font-weight: 650; }
+.jpe-v2-field { display: grid; gap: 4px; min-width: 0; color: inherit; }
+.jpe-v2-field:has(input[type="checkbox"]) { grid-template-columns: auto auto; align-items: center; min-height: 36px; }
+.jpe-v2-field input:not([type="checkbox"]), .jpe-v2-field select, .jpe-v2-field textarea {
+  box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 36px; padding: 6px 8px;
+  border: 1px solid var(--v2-line); border-radius: 6px; color: inherit; font: inherit; background: var(--sheet, transparent);
+}
+.jpe-v2-field input:not([type="checkbox"]) { width: min(13rem, 100%); }
+.jpe-v2-field textarea { width: 100%; resize: vertical; }
+.jpe-v2-pre { max-height: 28rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.jpe-v2-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.jpe-v2 :focus-visible { outline: 2px solid #4388e7; outline-offset: 2px; }
+@media (max-width: 720px) {
+  .jpe-v2-editor, .jpe-v2-pair { grid-template-columns: minmax(0, 1fr); }
+  .jpe-v2-list { max-height: 16rem; }
+}
+
 .jpe-wrap {
   display: flex;
   flex-direction: column;

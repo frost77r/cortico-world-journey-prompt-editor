@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "journey_editor_modules_read",
-      "description": "Read Journey active prompt modules, their allowed configuration and any pending module draft. Use before editing.",
+      "description": "Read schema 2 draft, revision, rule scopes and pending review.",
       "parameters": {
         "type": "object",
         "properties": {},
@@ -12,43 +12,49 @@
         "read"
       ],
       "summary": {
-        "zh": "读取模块和待审阅草稿。",
-        "en": "Read prompt modules and pending draft."
+        "zh": "读取新版规则和待审阅草稿。",
+        "en": "Read v2 rules and pending draft."
       }
     },
     {
       "name": "journey_editor_modules_stage",
-      "description": "Stage changes to prompt modules for the owner to review and save in Coopanion. Pass the revision from modules_read. Existing modules accept partial changes. A new module requires all editable fields. A complete order list can reorder the draft. Changes only affect the pending draft.",
+      "description": "Stage a complete module list for exactly one scope or model override. Human review and publishing are separate.",
       "parameters": {
         "type": "object",
         "required": [
-          "revision"
+          "revision",
+          "scope",
+          "modules"
         ],
         "additionalProperties": false,
         "properties": {
           "revision": {
             "type": "string"
           },
-          "changes": {
+          "scope": {
+            "type": "string"
+          },
+          "overrideId": {
+            "type": "string"
+          },
+          "modules": {
             "type": "array",
+            "maxItems": 256,
             "items": {
               "type": "object",
-              "required": [
-                "id"
-              ],
-              "additionalProperties": false,
               "properties": {
                 "id": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
                 },
                 "name": {
-                  "type": "string"
-                },
-                "prompt": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
                 },
                 "category": {
-                  "type": "string",
                   "enum": [
                     "identity",
                     "variation",
@@ -56,8 +62,14 @@
                     "quality"
                   ]
                 },
+                "channel": {
+                  "enum": [
+                    "positive",
+                    "negative",
+                    "director"
+                  ]
+                },
                 "scope": {
-                  "type": "string",
                   "enum": [
                     "all",
                     "character",
@@ -65,7 +77,6 @@
                   ]
                 },
                 "mode": {
-                  "type": "string",
                   "enum": [
                     "fixed",
                     "scene",
@@ -77,27 +88,63 @@
                   "type": "boolean"
                 },
                 "priority": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "when": {
+                  "type": "object",
+                  "properties": {
+                    "timePhase": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "day",
+                          "night",
+                          "dawn",
+                          "dusk",
+                          "unknown"
+                        ]
+                      },
+                      "maxItems": 5,
+                      "minItems": 1
+                    },
+                    "hasFaceRef": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "prompt": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 24000
                 },
                 "candidates": {
                   "type": "array",
                   "items": {
-                    "type": "string"
-                  }
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24000
+                  },
+                  "maxItems": 60,
+                  "minItems": 0
                 }
-              }
-            }
-          },
-          "remove": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "order": {
-            "type": "array",
-            "items": {
-              "type": "string"
+              },
+              "required": [
+                "id",
+                "name",
+                "category",
+                "channel",
+                "scope",
+                "mode",
+                "enabled",
+                "priority",
+                "prompt",
+                "candidates"
+              ],
+              "additionalProperties": false
             }
           }
         }
@@ -106,8 +153,8 @@
         "write"
       ],
       "summary": {
-        "zh": "暂存模块改动，交给主人审阅。",
-        "en": "Stage module changes for owner review."
+        "zh": "暂存指定范围的改动，交给主人审阅。",
+        "en": "Stage scoped edits for review."
       }
     }
   ],

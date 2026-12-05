@@ -10,7 +10,8 @@ import {
 import { JourneyPromptBridge } from './src/journey-bridge.mjs';
 import { PromptEditorStore, clampMaxSnapshots } from './src/store.mjs';
 import { TOOL_DESCRIPTIONS, createPromptEditorService, createPromptTools } from './src/tools.mjs';
-import { createModuleTools, MODULE_TOOLS } from './src/module-tools.mjs';
+import { createModuleTools } from './src/module-tools.mjs';
+import { RULE_TOOLS } from './src/v2/tools.mjs';
 import { createModulePanel } from './src/module-panel.mjs';
 import { ModelAutoSwitcher } from './src/watcher.mjs';
 import { centerLabel, createCenter } from './src/center.mjs';
@@ -214,7 +215,7 @@ const definition = {
     webUrl: '',
   }),
   describe: {
-    tools: MODULE_TOOLS,
+    tools: RULE_TOOLS,
     events: [],
   },
   create: createCenter,

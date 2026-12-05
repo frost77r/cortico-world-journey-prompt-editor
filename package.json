@@ -1,8 +1,8 @@
 {
   "name": "cortico-world-journey-prompt-editor",
-  "version": "1.4.2",
+  "version": "2.0.0",
   "type": "module",
-  "description": "为 Coopanion 的「大肥鱼环游世界」和「模拟鱼生」提供统一的模块化生图提示词管理入口，适用于普通旅拍与日常生活照。\n\n可直接编辑、启停和排序提示词模块，调整角色、场景、画风与质量要求，使用模板及导入导出，并预览两个 World 当前场景的最终提示词。保存后的公共模块供已接入的两个 World 使用；AI 修改先生成草稿，由你审阅确认后生效，支持载入上一版。\n\n接入模拟鱼生参考库，可浏览、新建和编辑角色、服装、场景、道具及参考图。实际生图由对应 World 执行，沿用其模型与接口配置。\n\n使用条件：需安装对应 World。已验证大肥鱼环游世界 2.15.2／2.15.3；模拟鱼生 2.1.6／2.1.7 需按项目说明运行接入脚本并重启 Core，更新模拟鱼生后需重新核对接入状态。当前统一范围为普通旅拍和普通生活照，月报封面与历史照片原样重拍仍沿用对应 World 的原有流程。",
+  "description": "Coopanion 生图规则工作台。集中编辑公共、生活照和旅拍提示词，支持模型覆盖、正负向、离线预览、迁移审阅与版本发布，并浏览模拟鱼生参考库。World 需支持 IPC/1 并选择中心来源，才会在生图中采用新规则。",
   "license": "MIT",
   "engines": {
     "node": ">=22"
@@ -22,12 +22,13 @@
     "ENV_PROMPT.md",
     "describe.json",
     "default-prompt-modules.json",
+    "tests/v2.test.mjs",
     "README.md",
     "开发接入说明.md",
     "patches"
   ],
   "scripts": {
-    "test": "node --test index.test.mjs modules.test.mjs"
+    "test": "node --test index.test.mjs modules.test.mjs tests/v2.test.mjs"
   },
   "cortico": {
     "kind": "world",
@@ -43,11 +44,11 @@
     "locales": {
       "zh": {
         "displayName": "生图提示词中心",
-        "description": "为 Coopanion 的「大肥鱼环游世界」和「模拟鱼生」提供统一的模块化生图提示词管理入口，适用于普通旅拍与日常生活照。\n\n可直接编辑、启停和排序提示词模块，调整角色、场景、画风与质量要求，使用模板及导入导出，并预览两个 World 当前场景的最终提示词。保存后的公共模块供已接入的两个 World 使用；AI 修改先生成草稿，由你审阅确认后生效，支持载入上一版。\n\n接入模拟鱼生参考库，可浏览、新建和编辑角色、服装、场景、道具及参考图。实际生图由对应 World 执行，沿用其模型与接口配置。\n\n使用条件：需安装对应 World。已验证大肥鱼环游世界 2.15.2／2.15.3；模拟鱼生 2.1.6／2.1.7 需按项目说明运行接入脚本并重启 Core，更新模拟鱼生后需重新核对接入状态。当前统一范围为普通旅拍和普通生活照，月报封面与历史照片原样重拍仍沿用对应 World 的原有流程。"
+        "description": "Coopanion 生图规则工作台。集中编辑公共、生活照和旅拍提示词，支持模型覆盖、正负向、离线预览、迁移审阅与版本发布，并浏览模拟鱼生参考库。World 需支持 IPC/1 并选择中心来源，才会在生图中采用新规则。"
       },
       "en": {
         "displayName": "Image Prompt Center",
-        "description": "A shared modular image prompt editor for Coopanion Journey and Life, covering ordinary travel and daily-life photos. Edit, enable and reorder modules, use templates and import/export, preview prompts for each World, and review AI drafts before saving. Includes access to the Life reference library for characters, outfits, scenes, props and reference images. Image generation uses each World’s existing model and API settings. Verified with Journey 2.15.2/2.15.3 and Life 2.1.6/2.1.7; Life requires the included integration script and a Core restart, with integration checked again after Life updates. Monthly covers and exact historical photo remakes retain their existing generation paths."
+        "description": "Versioned shared image prompts for Coopanion, with scoped rules, previews, migration review, and reference library access. Live use requires a World implementing IPC/1 and selecting Center as its source."
       }
     }
   },

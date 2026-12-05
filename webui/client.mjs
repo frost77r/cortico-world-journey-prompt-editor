@@ -383,448 +383,6 @@ const categoryNames = { identity: '固定身份', variation: '自由变化', pre
 const modeNames = { fixed: '固定内容', scene: '场景自动', random: '随机候选', disabled: '禁用' };
 const scopeNames = { all: '所有照片', character: '有人出镜', landscape: '纯风景' };
 
-const modulesPanel = {
-  async mount(ctx) {
-    const { ui, root } = ctx;
-    const wrap = ui.h('div', 'jpe-wrap jpe-modules');
-    root.append(wrap);
-    const invoke = (name, args = {}) => ctx.invoke(name, [args]);
-    const row = () => ui.h('div', 'jpe-module-row');
-    const input = (tag = 'input') => ui.h(tag, 'jpe-module-input');
-    const label = (text, control) => {
-      const node = ui.h('label', 'jpe-module-label');
-      node.append(ui.h('span', '', text), control);
-      return node;
-    };
-    const options = (values) => {
-      const select = input('select');
-      for (const [value, text] of Object.entries(values)) {
-        const option = ui.h('option', '', text);
-        option.value = value;
-        select.append(option);
-      }
-      return select;
-    };
-    const button = (title, onClick, variant) => ui.button(title, { size: 'sm', onClick, variant });
-    const status = ui.h('div', 'jpe-module-status');
-    status.setAttribute('aria-live', 'polite');
-    const toolbar = ui.h('div', 'jpe-workbench-header');
-    const intro = ui.h('div', 'jpe-workbench-intro');
-    intro.append(ui.h('h2', 'jpe-workbench-title', '提示词工作台'), status);
-    const headerActions = row();
-    const editJump = ui.button('编辑模块', { size: 'sm', onClick: () => {
-      advanced.open = true;
-      advancedHeading.focus();
-      advanced.scrollIntoView({ block: 'start' });
-    } });
-    toolbar.append(intro, headerActions);
-    const list = ui.h('div', 'jpe-module-list');
-    const editor = ui.h('section', 'jpe-module-editor');
-    const controls = row();
-    const templatesRow = row();
-    const previewCard = ui.h('section', 'jpe-preview');
-    const previewTop = ui.h('div', 'jpe-preview-controls');
-    const count = ui.h('span', 'jpe-preview-status');
-    count.setAttribute('aria-live', 'polite');
-    const output = input('textarea');
-    output.readOnly = true;
-    output.rows = 10;
-    output.setAttribute('aria-label', '正向提示词');
-    const previewText = ui.h('div', 'jpe-preview-text');
-    const previewHeading = ui.h('div', 'jpe-proof-heading');
-    previewHeading.append(ui.h('h3', 'jpe-preview-label', '最终提示词'), count);
-    previewText.append(previewHeading, output);
-    previewCard.append(previewText, previewTop);
-    const advanced = ui.h('details', 'jpe-module-advanced');
-    const manual = row();
-    manual.classList.add('jpe-manual-controls');
-    const layout = ui.h('div', 'jpe-editor-layout');
-    const library = ui.h('div', 'jpe-module-library');
-    library.append(controls, list);
-    layout.append(library, editor);
-    const management = ui.h('details', 'jpe-module-management');
-    management.append(ui.h('summary', '', '模板与导入导出'), templatesRow);
-    const advancedHeading = ui.h('summary', '', '编辑模块');
-    advanced.open = true;
-    advanced.append(advancedHeading, manual, layout, management);
-    wrap.append(toolbar, previewCard, advanced);
-
-    let state;
-    let document;
-    let request = 0;
-    let debounce;
-    let dragging = -1;
-    let selected = null;
-    const cast = input('input');
-    const worlds = ui.h('div', 'jpe-worlds');
-    worlds.setAttribute('role', 'group');
-    worlds.setAttribute('aria-label', '预览 World');
-    let target = 'journey';
-    for (const [id, name, scene] of [
-      ['journey', '大肥鱼环游世界', '旅拍与风景'],
-      ['life', '模拟鱼生', '生活照'],
-    ]) {
-      const pick = ui.h('button', 'jpe-world-option');
-      pick.type = 'button';
-      pick.dataset.world = id;
-      pick.setAttribute('aria-pressed', String(id === target));
-      pick.append(ui.h('strong', '', name), ui.h('span', '', scene));
-      pick.addEventListener('click', () => {
-        if (target === id) return;
-        target = id;
-        for (const option of worlds.children) {
-          option.setAttribute('aria-pressed', String(option === pick));
-        }
-        change();
-      });
-      worlds.append(pick);
-    }
-    cast.type = 'checkbox';
-    cast.checked = true;
-    const enabled = input('input');
-    enabled.type = 'checkbox';
-    const strategy = options({ modules: '仅模块', combined: '原三项 + 模块' });
-    const model = input();
-    model.placeholder = '留空匹配所有模型';
-    const category = options({ '': '所有分类', ...categoryNames });
-    const template = input('select');
-    template.setAttribute('aria-label', '选择已保存的模板');
-    const importInput = input();
-    importInput.type = 'file';
-    importInput.accept = '.json,application/json';
-    importInput.hidden = true;
-
-    const report = (error) => { status.textContent = error?.message ?? String(error); };
-    const run = (action) => async () => {
-      try { await action(); } catch (error) { report(error); }
-    };
-    const previewActions = row();
-    previewActions.append(button('刷新场景', () => change()));
-    previewTop.append(ui.h('h3', 'jpe-preview-label', '预览场景'), worlds,
-      label('角色出镜', cast), previewActions);
-    async function refreshPreview(token) {
-      try {
-        const result = await invoke('preview', { document, cast: cast.checked, world: target });
-        if (token !== request) return;
-        output.value = result.prompt;
-        count.textContent = `${result.live ? '当前场景' : '示例场景'} · ${Array.from(result.prompt).length} 字符`;
-        if (result.live && result.model && result.model !== state.model) count.textContent += ` · ${result.model}`;
-        if (result.refs?.length) count.textContent += ` · 参考图 ${result.refs.join('、')}`;
-      } catch (error) {
-        if (token !== request) return;
-        count.textContent = error?.message ?? String(error);
-        output.value = '';
-      }
-    }
-    function change() {
-      count.textContent = '正在更新预览…';
-      clearTimeout(debounce);
-      const token = ++request;
-      debounce = setTimeout(() => {
-        if (wrap.isConnected) void refreshPreview(token);
-      }, 280);
-    }
-    function refreshTemplates() {
-      template.replaceChildren(ui.h('option', '', '选择模板'));
-      template.firstChild.value = '';
-      for (const name of Object.keys(state.templates)) {
-        const option = ui.h('option', '', name);
-        option.value = name;
-        template.append(option);
-      }
-    }
-    function move(from, to) {
-      if (from < 0 || to < 0 || to >= document.modules.length || from === to) return;
-      const [module] = document.modules.splice(from, 1);
-      document.modules.splice(to, 0, module);
-      renderList();
-      change();
-    }
-    function renderList() {
-      const visible = document.modules.filter((module) => !category.value || category.value === module.category);
-      if (!visible.includes(selected)) selected = visible[0] ?? null;
-      const scroll = list.scrollTop;
-      list.replaceChildren();
-      for (const module of visible) {
-        const index = document.modules.indexOf(module);
-        const item = ui.h('div', 'jpe-module-item');
-        const handle = ui.h('span', 'jpe-module-handle', '⠿');
-        handle.title = '拖动排序，也可以在右侧使用上移和下移';
-        handle.setAttribute('aria-hidden', 'true');
-        handle.draggable = true;
-        handle.addEventListener('dragstart', (event) => {
-          dragging = index;
-          event.dataTransfer.setData('text/plain', module.id);
-          event.dataTransfer.effectAllowed = 'move';
-        });
-        handle.addEventListener('dragend', () => { dragging = -1; });
-        item.addEventListener('dragover', (event) => { if (dragging >= 0) event.preventDefault(); });
-        item.addEventListener('drop', (event) => {
-          if (dragging < 0) return;
-          event.preventDefault();
-          const from = dragging;
-          dragging = -1;
-          move(from, index);
-        });
-        const select = ui.h('button', 'jpe-module-pick');
-        select.type = 'button';
-        select.setAttribute('aria-pressed', String(module === selected));
-        const title = ui.h('span', 'jpe-module-pick-name', module.name || module.id);
-        const meta = ui.h('span', 'jpe-module-pick-meta', modeNames[module.mode]);
-        select.append(title, meta);
-        const syncItem = () => {
-          const active = module.enabled && module.mode !== 'disabled';
-          item.dataset.enabled = String(active);
-          item.dataset.category = module.category;
-          title.textContent = module.name || module.id;
-          meta.textContent = active ? modeNames[module.mode] : '已停用';
-        };
-        syncItem();
-        select.addEventListener('click', () => {
-          if (selected === module) return;
-          selected = module;
-          renderList();
-          list.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
-        });
-        item.append(handle, select);
-        list.append(item);
-        if (selected === module) renderEditor(module, index, syncItem);
-      }
-      list.scrollTop = scroll;
-      if (!selected) editor.replaceChildren(ui.h('p', 'jpe-module-empty', '这一分类还没有模块。'));
-    }
-
-    function renderEditor(module, index, syncItem) {
-      const title = ui.h('h3', 'jpe-editor-title', module.name || module.id);
-      const toggle = input();
-      toggle.type = 'checkbox';
-      toggle.checked = module.enabled;
-      toggle.addEventListener('change', () => {
-        module.enabled = toggle.checked;
-        syncItem();
-        change();
-      });
-      const header = ui.h('div', 'jpe-editor-header');
-      header.append(title, label('启用', toggle));
-
-      const bind = (text, key, control, read = () => control.value) => {
-        control.value = module[key];
-        control.addEventListener('input', () => {
-          module[key] = read();
-          title.textContent = module.name || module.id;
-          syncItem();
-          updateMode();
-          change();
-        });
-        return label(text, control);
-      };
-      const fields = ui.h('div', 'jpe-editor-fields');
-      fields.append(bind('生成模式', 'mode', options(modeNames)), bind('适用范围', 'scope', options(scopeNames)));
-      const prompt = input('textarea');
-      prompt.rows = 6;
-      const promptField = bind('提示词', 'prompt', prompt);
-      const candidates = input('textarea');
-      candidates.rows = 5;
-      candidates.value = module.candidates.join('\n');
-      candidates.addEventListener('input', () => {
-        module.candidates = candidates.value.split(/\r?\n/);
-        change();
-      });
-      const candidateField = label('随机候选（每行一项）', candidates);
-      const variables = ui.h('details', 'jpe-editor-variables');
-      variables.append(ui.h('summary', '', '场景变量'),
-        ui.h('p', '', '{{city}}、{{place}}、{{weather}}、{{season}}、{{activity}}、{{mood}}、{{date}}、{{time}}、{{subject}}'));
-      function updateMode() {
-        promptField.hidden = module.mode === 'random';
-        candidateField.hidden = module.mode !== 'random';
-        variables.hidden = module.mode !== 'scene';
-      }
-      updateMode();
-
-      const properties = ui.h('details', 'jpe-editor-properties');
-      const metadata = ui.h('div', 'jpe-editor-fields');
-      const priority = input();
-      priority.type = 'number';
-      priority.min = '-9999';
-      priority.max = '9999';
-      metadata.append(bind('名称', 'name', input()), bind('字段标识', 'id', input()),
-        bind('分类', 'category', options(categoryNames)), bind('优先级', 'priority', priority, () => priority.valueAsNumber));
-      const actions = row();
-      const previous = button('上移', () => move(index, index - 1));
-      const next = button('下移', () => move(index, index + 1));
-      previous.disabled = index === 0;
-      next.disabled = index === document.modules.length - 1;
-      actions.append(previous, next, button('删除模块', () => {
-        document.modules.splice(index, 1);
-        selected = null;
-        renderList();
-        change();
-      }, 'danger'));
-      properties.append(ui.h('summary', '', '模块属性与排序'), metadata,
-        ui.h('p', 'jpe-module-status', '优先级高的模块先拼接。同优先级按列表顺序。'), actions);
-      editor.replaceChildren(header, fields, promptField, candidateField, variables, properties);
-    }
-
-    function setDocument(value) {
-      document = structuredClone(value);
-      enabled.checked = document.enabled;
-      model.value = document.model;
-      strategy.value = document.strategy ?? 'modules';
-      selected = null;
-      category.value = '';
-      renderList();
-      change();
-    }
-    async function reviewAndSave(draft, pendingRevision, baseline = state) {
-      const saved = baseline.document;
-      if (JSON.stringify(draft) === JSON.stringify(saved)) { status.textContent = '没有需要保存的改动'; return; }
-      const reviewedRevision = baseline.revision;
-      const before = new Map(saved.modules.map((module) => [module.id, module]));
-      const after = new Map(draft.modules.map((module) => [module.id, module]));
-      const diff = ui.h('div', 'jpe-module-diff');
-      const describeStrategy = (value) => value === 'combined' ? '原三项 + 模块' : '仅模块';
-      const settings = [
-        ['模块化生图', saved.enabled ? '开启' : '关闭', draft.enabled ? '开启' : '关闭'],
-        ['绑定模型', saved.model || '所有模型', draft.model || '所有模型'],
-        ['组合模式', describeStrategy(saved.strategy), describeStrategy(draft.strategy)],
-      ];
-      const settingChanges = settings.filter(([, oldValue, newValue]) => oldValue !== newValue);
-      for (const [label, oldValue, newValue] of settingChanges) {
-        diff.append(ui.h('p', 'jpe-review-setting', `${label} · ${oldValue} → ${newValue}`));
-      }
-      if (JSON.stringify([...before.keys()]) !== JSON.stringify([...after.keys()])) {
-        const order = ui.h('details', 'jpe-module-card');
-        order.append(ui.h('summary', '', '模块顺序变化'),
-          ui.h('p', 'jpe-module-diff-text', `原顺序 · ${saved.modules.map(({ name }) => name).join('、')}`),
-          ui.h('p', 'jpe-module-diff-text', `新顺序 · ${draft.modules.map(({ name }) => name).join('、')}`));
-        diff.append(order);
-      }
-      const fields = {
-        name: ['名称'], id: ['字段标识'], category: ['分类', categoryNames], scope: ['适用范围', scopeNames],
-        mode: ['生成模式', modeNames], priority: ['优先级'], enabled: ['状态', { true: '启用', false: '停用' }],
-        prompt: ['提示词'], candidates: ['随机候选'],
-      };
-      const changed = [...new Set([...before.keys(), ...after.keys()])]
-        .filter((id) => JSON.stringify(before.get(id)) !== JSON.stringify(after.get(id)));
-      for (const id of changed) {
-        const a = before.get(id);
-        const b = after.get(id);
-        const item = ui.h('details', 'jpe-module-card');
-        item.open = changed.length === 1;
-        item.append(ui.h('summary', '', `${b?.name ?? a.name} · ${!a ? '新增' : !b ? '删除' : '修改'}`));
-        for (const [field, [label, names]] of Object.entries(fields)) {
-          if (JSON.stringify(a?.[field]) === JSON.stringify(b?.[field])) continue;
-          const display = (value) => (Array.isArray(value) ? value.join('\n') : names?.[value] ?? value);
-          const pair = ui.h('div', 'jpe-review-pair');
-          for (const [className, title, module] of [['before', '修改前', a], ['after', '修改后', b]]) {
-            const block = ui.h('div', 'jpe-review-value');
-            block.append(ui.h('span', '', title), ui.h('div', `jpe-diff-${className}`, String(display(module?.[field]) ?? '空') || '空'));
-            pair.append(block);
-          }
-          const fieldBlock = ui.h('section', 'jpe-review-field');
-          fieldBlock.append(ui.h('h4', '', label), pair);
-          item.append(fieldBlock);
-        }
-        diff.append(item);
-      }
-      const drawer = ui.drawer('审阅模块配置差异', diff);
-      diff.append(button('确认保存此差异', run(async () => {
-        const result = await invoke('save', { document: draft, revision: reviewedRevision, pendingRevision });
-        state = { ...baseline, revision: result.revision, document: result.document };
-        if (pendingRevision) {
-          setDocument(result.document);
-          reviewButton.textContent = '查看 AI 草稿';
-        }
-        drawer.dispose();
-        status.textContent = result.document.enabled ? '已保存 · 模块已启用' : '已保存 · 模块未启用';
-      }), 'primary'));
-      if (pendingRevision) diff.append(button('丢弃草稿', run(async () => {
-        if (!await ui.confirm({ title: '丢弃此 AI 草稿？' })) return;
-        await invoke('discardPending', { revision: pendingRevision });
-        reviewButton.textContent = '查看 AI 草稿';
-        drawer.dispose();
-        status.textContent = '草稿已丢弃';
-      })));
-    }
-    const save = button('审阅并保存', run(async () => reviewAndSave(await invoke('validate', { document }))), 'primary');
-    const reviewButton = button('查看 AI 草稿', run(async () => {
-      const fresh = await invoke('load');
-      if (!fresh.pending) {
-        reviewButton.textContent = '查看 AI 草稿';
-        status.textContent = '暂无待审阅的 AI 草稿';
-        return;
-      }
-      if (fresh.pending.base !== fresh.reviewRevision) throw new Error('原配置已变化，请让 AI 重新起草');
-      await reviewAndSave(fresh.pending.document, fresh.pending.revision, fresh);
-    }), 'primary');
-    headerActions.append(editJump, reviewButton);
-    manual.append(save, button('载入上一版', run(async () => setDocument(await invoke('previous')))));
-    templatesRow.append(button('恢复默认草稿', run(async () => setDocument(await invoke('defaults')))),
-      button('导入', () => importInput.click()), button('导出', run(async () => {
-        const data = await invoke('validate', { document });
-        const link = ui.h('a');
-        link.download = 'journey-prompt-modules.json';
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 0);
-      })), importInput);
-    const templateName = input();
-    templateName.placeholder = '模板名称';
-    templatesRow.append(label('已保存模板', template), button('载入模板', () => {
-      if (Object.hasOwn(state.templates, template.value)) setDocument(state.templates[template.value]);
-    }), button('删除模板', run(async () => {
-      if (!Object.hasOwn(state.templates, template.value)) return;
-      if (!await ui.confirm({ title: '删除此模板？', body: template.value })) return;
-      state.templates = await invoke('template', { name: template.value, remove: true });
-      refreshTemplates();
-    })), label('新模板名称', templateName), button('另存模板', run(async () => {
-      if (Object.hasOwn(state.templates, templateName.value.trim()) &&
-          !await ui.confirm({ title: '覆盖已有模板？', body: templateName.value.trim() })) return;
-      state.templates = await invoke('template', { name: templateName.value, document });
-      refreshTemplates();
-      status.textContent = '模板已保存';
-    })));
-    controls.append(label('模块分类', category), button('新增', () => {
-      if (document.modules.length >= 256) { status.textContent = '最多 256 项'; return; }
-      let serial = 1;
-      while (document.modules.some((module) => module.id === `custom${serial}`)) serial++;
-      const item = { id: `custom${serial}`, name: '自定义字段', category: category.value || 'variation',
-        scope: 'all', mode: 'scene', enabled: true, priority: 0, prompt: '', candidates: [] };
-      document.modules.push(item);
-      selected = item;
-      renderList();
-      list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
-      change();
-    }));
-    category.addEventListener('change', renderList);
-    enabled.addEventListener('change', () => { document.enabled = enabled.checked; change(); });
-    strategy.addEventListener('change', () => { document.strategy = strategy.value; change(); });
-    model.addEventListener('input', () => { document.model = model.value; change(); });
-    cast.addEventListener('change', change);
-    importInput.addEventListener('change', run(async () => {
-      const file = importInput.files[0];
-      importInput.value = '';
-      if (!file) return;
-      if (file.size > 500_000) throw new Error('导入文件过大');
-      setDocument(await invoke('validate', { document: JSON.parse(await file.text()) }));
-      status.textContent = '已导入草稿';
-    }));
-    try {
-      wrap.inert = true;
-      state = await invoke('load');
-      refreshTemplates();
-      setDocument(state.document);
-      if (state.pending) reviewButton.textContent = '审阅 AI 草稿';
-      status.textContent = `已发布 · ${state.document.modules.length} 个公共模块`;
-    } catch (error) {
-      report(error);
-      return;
-    }
-    wrap.inert = false;
-  },
-};
-
-
 const referenceLibraryPanel = {
   async mount(ctx) {
     const { root, ui } = ctx;
@@ -975,9 +533,411 @@ const referenceLibraryPanel = {
   },
 };
 
+const v2WorldName = { life: '模拟鱼生', journey: '大肥鱼环游世界' };
+const v2Purpose = { photo: '普通照片', cover: '月报封面' };
+const v2Kinds = {
+  channel: ['positive','negative','director'],
+  category: ['identity','variation','presentation','quality'],
+  scope: ['all','character','landscape'],
+  mode: ['fixed','scene','random','disabled'],
+};
+const v2Options = {
+  positive:'正向', negative:'负向', director:'摄影导演', identity:'身份', variation:'变化', presentation:'表现', quality:'质量',
+  all:'全部', character:'主角出镜', landscape:'主角不出镜', fixed:'固定文本', scene:'插入场景变量', random:'稳定随机', disabled:'停用',
+};
+const v2Areas = ['规则编辑','场景预览','迁移与审阅','版本记录','接入状态'];
+
+const v2Panel = {
+  async mount(ctx) {
+    const root = ctx.container ?? ctx.el ?? ctx.root;
+    const make = (tag, text, klass) => {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      if (klass) el.className = klass;
+      return el;
+    };
+    const call = (method, args = {}) => ctx.invoke(method, [args]);
+    const frame = make('div', undefined, 'jpe-v2');
+    const header = make('header', undefined, 'jpe-v2-head');
+    const title = make('div');
+    title.append(make('h2', '生图规则工作台'), make('p', '集中管理生活照与旅拍的提示词。参考素材在「参考库」管理。'));
+    const release = make('span', '正在读取', 'jpe-v2-badge');
+    const nav = make('nav', undefined, 'jpe-v2-tabs');
+    nav.setAttribute('aria-label', '规则工作台');
+    const status = make('p', '', 'jpe-v2-status');
+    status.setAttribute('role','status');
+    const content = make('div');
+    header.append(title, release);
+    frame.append(header, nav, status, content);
+    root.replaceChildren(frame);
+    let state, rules, area = 0, scope = 'common', overrideId = '', selected = '', dirty = false;
+    let previewResult = null, migration = null, review = null, assistantReview = null, releaseDetail = null, history = null, caps = null;
+    let working = false;
+    const sampleState = { world:'life', purpose:'photo', cast:true, hasFaceRef:false, supportsNegative:true, mode:'sample' };
+    let importState = { target:'common', useLocalLegacy:true };
+    const notify = (message, error = false) => {
+      status.textContent = message;
+      status.dataset.error = String(error);
+    };
+    const main = (message = '') => {
+      release.textContent = state.releaseError ? '发布数据异常' : dirty ? '未保存修改' :
+        state.draft ? '草稿已保存' : state.baseRevision ? '规则已发布' : '尚未发布';
+      if (message) notify(message);
+      render();
+    };
+    const sync = async () => {
+      state = await call('load');
+      rules = structuredClone(state.document);
+      if (scope !== 'common' && !rules.profiles.some(p => p.id === scope)) scope = 'common';
+      dirty = false; review = null; assistantReview = null;
+    };
+    const change = () => {
+      dirty = true; review = null;
+      release.textContent = '未保存修改';
+    };
+    const run = fn => async event => {
+      if (working) return;
+      working = true;
+      const button = event?.currentTarget;
+      if (button) button.disabled = true;
+      nav.inert = true;
+      content.inert = true;
+      try { await fn(); }
+      catch (error) { notify(error.message, true); }
+      finally {
+        working = false;
+        nav.inert = false;
+        content.inert = false;
+        if (button) button.disabled = false;
+      }
+    };
+    const btn = (label, fn, primary = false) => {
+      const b = make('button', label, primary ? 'jpe-btn primary' : 'jpe-btn');
+      b.type = 'button';
+      b.addEventListener('click', run(fn));
+      return b;
+    };
+    const cluster = (...nodes) => {
+      const el = make('div', undefined, 'jpe-v2-row');
+      el.append(...nodes);
+      return el;
+    };
+    const field = (label, input) => {
+      const el = make('label', undefined, 'jpe-v2-field');
+      el.append(make('span', label),input);
+      return el;
+    };
+    const input = (value, set, type = 'text') => {
+      const el = make('input');
+      el.type = type;
+      if (type === 'checkbox') el.checked = value === true;
+      else el.value = value ?? '';
+      el.addEventListener(type === 'checkbox' ? 'change' : 'input', () => set(type === 'checkbox' ? el.checked : el.value));
+      return el;
+    };
+    const select = (values, value, set) => {
+      const el = make('select');
+      for (const choice of values) {
+        const [id, label] = Array.isArray(choice) ? choice : [choice, v2Options[choice] ?? choice];
+        const opt = make('option', label);
+        opt.value = id;
+        el.append(opt);
+      }
+      el.value = value ?? '';
+      el.addEventListener('change', () => set(el.value));
+      return el;
+    };
+    const textarea = (text, set, rows = 6) => {
+      const el = make('textarea');
+      el.value = text; el.rows = rows;
+      el.addEventListener('input', () => set(el.value));
+      return el;
+    };
+    const block = (heading, ...nodes) => {
+      const el = make('section', undefined, 'jpe-v2-block');
+      el.append(make('h3', heading), ...nodes);
+      return el;
+    };
+    const pretty = value => make('pre', JSON.stringify(value, null, 2), 'jpe-v2-pre');
+    const textView = (label, value) => block(label, make('pre', value || '（空）', 'jpe-v2-pre'));
+    const download = (name, data) => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], { type:'application/json' }));
+      const a = make('a'); a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    };
+    const scopeChoices = () => [['common','公共规则'], ...rules.profiles.map(p =>
+      [p.id, v2WorldName[p.target.world] + ' · ' + v2Purpose[p.target.purpose]])];
+    const selectScope = key => { scope = key; overrideId = ''; selected = ''; render(); };
+    const requireSaved = () => { if (dirty) throw new Error('请先保存规则编辑中的改动'); };
+    const save = async () => {
+      await call('saveDraft', { document: rules, expectedRevision: state.draftRevision });
+      await sync(); main('草稿已保存，可以前往迁移与审阅发布。');
+    };
+    const fileInput = (label, use) => {
+      const picker = make('input'); picker.type = 'file'; picker.accept = '.json,application/json';
+      picker.addEventListener('change', run(async () => {
+        const file = picker.files?.[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) throw new Error('文件超过 2 MiB');
+        await use(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+      }));
+      return field(label, picker);
+    };
+
+    function editPanel() {
+      const group = rules.profiles.find(p => p.id === scope);
+      const override = group?.modelOverrides.find(o => o.id === overrideId);
+      const modules = scope === 'common' ? rules.commonModules : override?.modules ?? group?.modules;
+      const pane = make('div', undefined, 'jpe-v2-stack');
+      const actions = cluster(field('编辑范围', select(scopeChoices(), scope, selectScope)),
+        btn('保存草稿',save,true),btn('导出规则', () => download('prompt-rules-v2.json', rules)),
+        btn('重新读取', async () => {
+          if (dirty && !window.confirm('放弃本页尚未保存的修改，重新读取草稿？')) return;
+          await sync(); main('已重新读取规则。');
+        }));
+      actions.append(fileInput('载入 v2 JSON', async value => { rules = await call('validate',{ document:value }); scope='common'; overrideId=''; selected=''; change(); render(); }));
+      if (!rules.profiles.some(p => p.id === 'journey-cover')) actions.append(btn('添加旅程封面规则组', () => {
+        rules.profiles.push({ id:'journey-cover', target:{world:'journey',purpose:'cover'}, modules:[], modelOverrides:[],
+          referencePolicy:{character:'none',outfit:'none',scene:'auto',props:'none',maxImages:1}, requiredFeatures:[] });
+        change(); selectScope('journey-cover');
+      }));
+      pane.append(actions);
+      if (group) {
+        const selectOverride = field('规则层', select([['','World / 用途规则'], ...group.modelOverrides.map(o => [o.id,o.id])], overrideId,
+          id => { overrideId=id; selected=''; render(); }));
+        const row = cluster(selectOverride, btn('添加模型覆盖', () => {
+          const id = 'model-' + (group.modelOverrides.length + 1) + '-' + Date.now().toString(36);
+          group.modelOverrides.push({ id, priority:0, match:{ model:'' }, modules:[] });
+          overrideId=id; selected=''; change(); render();
+        }));
+        if (override) {
+          for (const key of ['model','protocol','preset']) row.append(field({model:'模型 ID',protocol:'协议',preset:'预设'}[key],
+            input(override.match[key], value => { if(value) override.match[key]=value; else delete override.match[key]; change(); })));
+          row.append(field('匹配优先级', input(override.priority, value => { override.priority=Number(value); change(); },'number')),
+            btn('删除此覆盖', () => { group.modelOverrides=group.modelOverrides.filter(o=>o!==override); overrideId=''; selected=''; change(); render(); }));
+        }
+        pane.append(row);
+        if (!override) {
+          const policy = group.referencePolicy;
+          const controls = Object.keys(policy).map(key => key === 'maxImages'
+            ? field('最多参考图', input(policy[key], v => {policy[key]=Number(v);change();},'number'))
+            : field({character:'角色',outfit:'服装',scene:'场景',props:'道具'}[key],
+              select((key === 'character' ? ['face-only','full','none'] : ['auto','none']).map(id =>
+                [id, {'face-only':'仅脸部','full':'完整外观','none':'关闭','auto':'自动'}[id]]),policy[key],v=>{policy[key]=v;change();})));
+          controls.push(field('执行所需能力（逗号分隔）',input(group.requiredFeatures.join(', '),v=>{
+            group.requiredFeatures=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean); change();
+          })));
+          pane.append(block('参考规则',cluster(...controls)));
+        }
+      }
+      if (!modules) return pane;
+      const chosen = modules.find(m => m.id === selected) ?? modules[0];
+      selected = chosen?.id ?? '';
+      const layout = make('div',undefined,'jpe-v2-editor');
+      const list = make('div',undefined,'jpe-v2-list');
+      list.append(make('strong','模块 · ' + modules.length));
+      list.append(btn('新增模块',() => {
+        const id = 'rule-' + Date.now().toString(36);
+        modules.push({ id, name:'新模块', category:'presentation', channel:'positive', scope:'all',
+          mode:'fixed', enabled:true, priority:0, prompt:'', candidates:[] });
+        selected=id; change(); render();
+      }));
+      if (group) list.append(field('从上层复制模块', select([['','选择模块…'],
+        ...new Map([...rules.commonModules,...(override ? group.modules : [])].filter(m => !modules.some(n => n.id === m.id))
+          .map(m => [m.id,[m.id,m.name]])).values()], '', id => {
+        if (!id) return;
+        const source = [...rules.commonModules,...(override ? group.modules : [])].findLast(m => m.id === id);
+        modules.push(structuredClone(source)); selected=id; change(); render();
+      })));
+      for (const mod of modules) {
+        const b=btn(mod.name + ' · ' + v2Options[mod.channel], () => {selected=mod.id;render();});
+        b.setAttribute('aria-pressed',String(mod===chosen)); list.append(b);
+      }
+      layout.append(list);
+      if (chosen) {
+        const holder = make('section',undefined,'jpe-v2-block');
+        const setting = (key,v) => { chosen[key]=v; change(); };
+        holder.append(cluster(field('模块名称',input(chosen.name,v=>setting('name',v))),
+          field('模块标识',input(chosen.id,v=>{selected=v;setting('id',v);})),
+          field('启用',input(chosen.enabled,v=>setting('enabled',v),'checkbox'))));
+        holder.append(cluster(...Object.entries(v2Kinds).map(([key, values]) => field(
+          {category:'分类',channel:'通道',scope:'出镜范围',mode:'生成模式'}[key],
+          select(values,chosen[key],v=>setting(key,v)))),
+          field('优先级',input(chosen.priority,v=>setting('priority',Number(v)),'number'))));
+        holder.append(field('提示词',textarea(chosen.prompt,v=>setting('prompt',v))));
+        holder.append(field('随机候选（用独立一行 --- 分隔）',textarea(chosen.candidates.join('\n---\n'),
+          v=>setting('candidates',v.split(/^\s*---\s*$/m).map(x=>x.trim()).filter(Boolean)),3)));
+        const conditions = make('details'); conditions.append(make('summary','场景条件'));
+        const phases = [['','不限'],['day','白天'],['night','夜晚'],['dawn','黎明'],['dusk','黄昏'],['unknown','未知']];
+        conditions.append(field('时间段（逗号分隔，可多选值：day、night、dawn、dusk、unknown）',
+          input(chosen.when?.timePhase?.join(', '),v=>{const next = { ...chosen.when };
+            if(v.trim()) next.timePhase=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean); else delete next.timePhase;
+            setting('when',next);
+          })),
+          field('脸部参考',select([['','不限'],['yes','需要脸参'],['no','没有脸参']],chosen.when?.hasFaceRef===true?'yes':chosen.when?.hasFaceRef===false?'no':'',
+            v=>{const next={...chosen.when}; if(v)next.hasFaceRef=v==='yes';else delete next.hasFaceRef;setting('when',next);})));
+        holder.append(conditions);
+        const move = step => {
+          const a=modules.indexOf(chosen), b=a+step;
+          if(b<0||b>=modules.length)return;
+          [modules[a],modules[b]]=[modules[b],modules[a]];change();render();
+        };
+        holder.append(cluster(btn('上移',()=>move(-1)),btn('下移',()=>move(1)),
+          btn('移除模块',()=>{modules.splice(modules.indexOf(chosen),1);selected='';change();render();})));
+        layout.append(holder);
+      } else layout.append(make('p','添加模块，或从公共规则复制模块后单独覆盖。'));
+      pane.append(layout);
+      return pane;
+    }
+
+    function previewPanel() {
+      const s=sampleState, pane=make('div',undefined,'jpe-v2-stack');
+      const row=cluster(field('World',select(Object.entries(v2WorldName),s.world,v=>{s.world=v;s.purpose='photo';previewResult=null;render();})),
+        field('用途',select(Object.entries(v2Purpose).filter(([k])=>k==='photo'||s.world==='journey'),s.purpose,v=>s.purpose=v)),
+        field('场景来源',select([['sample','离线样例'],['draft','真实场景 · 草稿'],['live','真实场景 · 已发布'],['recorded','历史照片']],s.mode,v=>{s.mode=v;previewResult=null;render();})),
+        field('主角出镜',input(s.cast,v=>s.cast=v,'checkbox')));
+      if(s.mode==='sample') row.append(field('模型',input(s.model,v=>s.model=v)),field('协议',input(s.protocol,v=>s.protocol=v)),
+        field('预设',input(s.preset,v=>s.preset=v)),field('含脸部参考',input(s.hasFaceRef,v=>s.hasFaceRef=v,'checkbox')),
+        field('模拟支持负向',input(s.supportsNegative,v=>s.supportsNegative=v,'checkbox')),
+        field('示例时段',select([['','按样例'],['day','白天'],['night','夜晚'],['dawn','黎明'],['dusk','黄昏']],s.timePhase,v=>s.timePhase=v)),
+        field('模块种子',input(s.moduleSeed,v=>s.moduleSeed=v)));
+      if(s.mode==='recorded') row.append(field('照片标识',input(s.photoId,v=>s.photoId=v)));
+      row.append(btn('生成提示词预览',async()=>{
+        previewResult=null;
+        previewResult=await call('preview',{...s,live:s.mode!=='sample',
+          ...(s.mode==='sample'||s.mode==='draft'?{document:rules}:{})}); render();
+      },true));
+      pane.append(row);
+      if(previewResult){
+        const p=previewResult;
+        pane.append(make('p',({ sample:'离线样例',live:'真实场景',recorded:'历史照片' })[p.sceneOrigin] + (p.revision ? ' · '+p.revision:''),
+          'jpe-v2-badge'),textView('正向提示词',p.positive), textView('负向提示词',p.negative), textView('摄影导演说明',p.directorBrief));
+        if(p.warnings?.length)pane.append(block('提示',...p.warnings.map(w=>make('p',typeof w==='string'?w:JSON.stringify(w)))));
+        if(p.trace||p.usedModuleIds)pane.append(block('模块来源',pretty(p.trace??p.usedModuleIds)));
+        if(p.referenceSummary)pane.append(block('参考素材',pretty(p.referenceSummary)));
+      }
+      return pane;
+    }
+
+    function reviewBlock(heading, diff) {
+      const changes=block(heading,pretty(diff.commonModules));
+      for(const target of diff.targets) {
+        const details=make('details');
+        details.append(make('summary',target.key+' · '+{add:'新增',remove:'移除',update:'变更'}[target.kind]+
+          (target.modelOverrides?' · 模型覆盖变化':'')+(target.referencePolicy?' · 参考规则变化':'')));
+        details.append(pretty(target.modules));
+        for(const sample of target.samples){
+          const pair=make('div',undefined,'jpe-v2-pair');
+          for(const [label,result] of [['原规则',sample.before],['草稿',sample.after]]) pair.append(block(label+' · '+(sample.cast?'出镜':'无主角'),
+            make('pre',result?.error?.message??[result?.positive,result?.negative&&'负向\n'+result.negative,
+              result?.directorBrief&&'导演\n'+result.directorBrief].filter(Boolean).join('\n\n'),'jpe-v2-pre')));
+          details.append(pair);
+        }
+        changes.append(details);
+      }
+      return changes;
+    }
+
+    function migrationPanel() {
+      const pane=make('div',undefined,'jpe-v2-stack');
+      const controls=cluster(field('导入到',select(scopeChoices(),importState.target,v=>{importState.target=v;migration=null;render();})),
+        btn('使用本机旧公共模块',()=>{importState={target:importState.target,useLocalLegacy:true};migration=null;render();}),
+        fileInput('选择旧 JSON', async source=>{importState={target:importState.target,source};migration=null;render();}));
+      for (const world of Object.keys(v2WorldName)) controls.append(btn('读取'+v2WorldName[world]+'导出',async()=>{
+        const source=await call('exportLegacy',{world});
+        importState={target:importState.target,source};migration=null;main('已读取 World 导出，请预览映射。');
+      }));
+      controls.append(field('同 ID 冲突',select([['keep','保留目标模块'],['replace','采用导入模块']],
+        importState.conflictPolicy??'keep',v=>{importState.conflictPolicy=v;migration=null;render();})));
+      controls.append(btn('预览迁移',async()=>{requireSaved();migration=await call('inspectMigration',importState);render();},true));
+      pane.append(block('迁移旧规则', make('p',importState.useLocalLegacy?'来源 · 本机旧公共模块':'来源 · 已选 JSON 或 World 导出'),controls));
+      if(migration) {
+        const report=migration.report;
+        pane.append(block('迁移审阅',make('p','将导入 '+ report.modules.length +' 个模块 · '+(report.model||'不限模型')),
+          ...[...report.changes,...report.warnings,...report.conflicts.map(id=>(report.conflictPolicy==='replace'?'覆盖 ':'保留 ')+id)].map(t=>make('p',t)),
+          reviewBlock('迁移前后对照', migration.diff),
+          pretty(report.modules),btn('确认并存为迁移草稿',async()=>{
+            requireSaved();
+            await call('applyMigration',{...importState,reviewedHash:migration.reviewHash,expectedRevision:state.draftRevision});
+            await sync();migration=null;main('迁移已保存为草稿。');
+          },true)));
+      }
+      if(state.pending) {
+        const pending=state.pending;
+        const group=rules.profiles.find(p=>p.id===pending.scope);
+        const target=group?.target??rules.profiles[0]?.target;
+        pane.append(block('待审阅的 AI 草稿',make('p','范围 · '+pending.scope),
+          btn('对照 AI 草稿与原规则',async()=>{
+            requireSaved();assistantReview=await call('inspectAssistant',{pendingHash:state.pendingHash});render();
+          }),
+          cluster(btn('预览 AI 草稿',async()=>{
+            previewResult=await call('preview',{...target,cast:true,document:pending.document}); area=1;render();
+          }),...[[true,'采用为人工草稿'],[false,'弃用 AI 草稿']].map(([accept,label])=>btn(label,async()=>{
+            requireSaved(); await call('reviewAssistant',{accept,expectedRevision:state.draftRevision,pendingHash:state.pendingHash});
+            await sync();main(accept?'已采用为人工草稿。':'已弃用 AI 草稿。');
+          },accept)))));
+        if(assistantReview) {
+          pane.append(reviewBlock('AI 草稿差异',assistantReview));
+          if(assistantReview.stale) pane.append(make('p','原草稿已变更。请弃用并重新暂存 AI 改动。'));
+        }
+      }
+      pane.append(block('发布规则',make('p','发布会生成独立版本。World 是否采用，见接入状态。'),
+        btn('查看发布差异',async()=>{requireSaved();review=await call('reviewPublish',{expectedRevision:state.draftRevision});render();})));
+      if(review) {
+        const diff=review;
+        const changes=reviewBlock('发布审阅',diff);
+        changes.append(btn('确认发布这份草稿',async()=>{
+          requireSaved();await call('publish',{expectedRevision:state.draftRevision,reviewedHash:diff.hash});
+          await sync();history=null;caps=null;main('规则已发布。可在接入状态查看 World 是否采用。');
+        },true));
+        pane.append(changes);
+      }
+      return pane;
+    }
+
+    function historyPanel() {
+      const pane=make('div',undefined,'jpe-v2-stack');
+      pane.append(cluster(btn('读取发布记录',async()=>{history=await call('history');render();})));
+      if(history?.length===0)pane.append(make('p','暂无已发布版本。'));
+      for(const item of history??[]) pane.append(block(new Date(item.publishedAt).toLocaleString(),
+        make('code',item.revision),cluster(btn('查看规则',async()=>{releaseDetail=await call('inspectRelease',{revision:item.revision});render();}),
+        btn('载入为回滚草稿',async()=>{requireSaved();await call('restore',{revision:item.revision,expectedRevision:state.draftRevision});
+          await sync();area=2;main('已载入旧版。审阅发布后会生成新的版本。');}))));
+      if(releaseDetail) pane.append(block('历史规则 · '+releaseDetail.revision,pretty(releaseDetail.document)));
+      return pane;
+    }
+
+    function statusPanel() {
+      const pane=make('div',undefined,'jpe-v2-stack');
+      pane.append(block('中心发布版本',make('code',state.baseRevision??'尚未发布'),
+        ...(state.releaseError ? [make('p',state.releaseError.message)] : [])));
+      pane.append(btn('探测 World 接入状态',async()=>{caps=await call('capabilities');render();},true));
+      const states={current:'已采用当前版本',cached:'使用最后验证版本',builtin:'使用 World 原规则',blocked:'中心规则不可用',
+        'out-of-date':'未采用当前发布','unverified-coverage':'版本一致，入口未确认',unavailable:'接口不可用',incompatible:'协议不兼容'};
+      const entryNames={tool:'工具拍照',ui:'手动拍照',auto:'自动拍照',currentRepaint:'当前规则重拍',recordedRetry:'按原记录重试',cover:'封面'};
+      const entryStates={supported:'已接入',builtin:'原有流程',disabled:'已关闭',unavailable:'不可用',unknown:'未声明'};
+      for(const c of caps??[]) pane.append(block(v2WorldName[c.world]+' · '+(states[c.state]??c.state),
+        make('p', c.reason??('当前版本 · '+(c.activeRevision??'—')+' / 最后验证 · '+(c.lastGoodRevision??'—'))),
+        ...Object.entries(c.coverage??{}).map(([entry,value])=>make('p',entryNames[entry]+' · '+entryStates[value]))));
+      return pane;
+    }
+
+    function render() {
+      nav.replaceChildren(...v2Areas.map((label,index)=>{
+        const b=btn(label,()=>{area=index;render();});
+        b.setAttribute('aria-current',index===area?'page':'false');
+        return b;
+      }));
+      content.replaceChildren([editPanel,previewPanel,migrationPanel,historyPanel,statusPanel][area]());
+    }
+    try { await sync(); main(); }
+    catch(error){ notify(error.message,true); }
+  },
+};
+
 export default {
   panels: {
-    modules: modulesPanel,
+    modules: v2Panel,
     'reference-library': referenceLibraryPanel,
   },
 };
